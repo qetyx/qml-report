@@ -35,12 +35,45 @@ Exp1_Factor <- Exp1 |>
 ```
 
 ```{r}
+#| label: Summary measures for Exp1
+
+Exp1_summ <- Exp1_Factor |>
+group_by(WordType) |>
+summarise(median(Response), min(Response), max(Response), max(Response)-min(Response)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp1_summ
+```
+
+```{r}
 #| label: Factor and Filter for Exp2
 
 Exp2_Filt <- Exp2 |>
   filter(Accuracy == 1, Confusion == 0) |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control")))
 ```
+
+```{r}
+#| label: Summary measures for Exp2
+
+Exp2_summ <- Exp2_Filt |>
+  group_by(WordType) |>
+  summarise(
+    min = min(Rating),
+    max = max(Rating),
+    range = max(Rating) - min(Rating),
+    median = median(Rating)
+  ) |>
+  mutate(
+    across(where(is.numeric), round, digits = 2)
+  )
+
+Exp2_summ
+```
+
 
 ##Preliminary Plotting
 ```{r}
