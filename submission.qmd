@@ -1,63 +1,442 @@
 ---
-title: "QML 2026 Data analysis report"
-author: "GROUP NUMBER"
+title: "QML Data Analysis Report"
+author: "Group 3"
 date: last-modified
 format:
-  html: default
   pdf: default
+  html: default
+bibliography: references.bib
 ---
-
-|                     |                                                 |
-|---------------------|-------------------------------------------------|
-| Group Project title | THE PROJECT TITLE                               |
-| Group members       | MEMBER 1, MEMBER 2, MEMBER 3 (use EXAM NUMBERS) |
-
-## Background
-
-- *Instructions are given in italics. You should remove all instructions before submitting*.
-
-- *You MUST include all code and code output in this report. This is a data analysis report, not an essay or journal article.*
-
-*Write a brief literature background for your study. Explicitly state your Research Questions and, if available, your Research Hypotheses, in the dedicated section below.*
-
-### Research Questions/Hypotheses
-
-## Methods
-
-*Briefly report the methods of the study (participants, materials, procedure, statistical analysis...). Note that when discussing the statistical analysis you should clearly state how the analysis results will be used to assess the RQs/RHs (be as specific and precise as you can). Include an Open Research/Data availability statement in the dedicated section below.*
-
-### Open Research statement
-
-*Add a link to the online repository containing the Research Compendium of the study. You should also include a description of the structure of the repository/compendium, with the aim of explaining to a potential user of the repository how to re-run the analysis of this report and re-use the data. It is recommended that your repository has a README file with such information and your description below can match the one in the README file (but it's not mandatory that it does).*
-
-The Research Compendium of this study (including data and code) is available at \<LINK\>.
-The Compendium is structured thus: ...
-
-## Data
-
-*Remember to include all code and code output in the submission.*
-
-### Read and process the data
-
-*Read the data here. If the data needs processing, like mutating columns or creating new ones, briefly explain why processing is needed and what you did*.
-*Include a description of each of the relevant columns in the data.*
-
+##Housekeeping Code
 ```{r}
-#| label: read-data
+#| label: Package Loading Bay
 
-# Example code: delete
-1 + 1
-
+library(brms)
+library(tidyverse)
+library(ggplot2)
+library(bayesplot)
+library(ggdist)
+library(posterior)
+library(scales)
 ```
 
-### Descriptive statistics
+```{r}
+#| label: Data Pull
 
-*Calculate and report appropriate summary measures for relevant variables in the data. Create relevant plots: for each, include in the main text a description of the plot (type, axes, colours used and so on) and a description of relevant patterns.*
+Exp1 <- read.table("data/Exp1.txt", header = TRUE)
+Exp2 <- read.table("data/Exp2.txt", header = TRUE)
+```
 
-## Regression modelling
+```{r}
+#| label: Factor for Exp1
 
-*Write an explanation of the regression model(s) you will run to answer the chosen research question. Fit the model and get a model summary and relevant model plots. Report the results of the model.*
+Exp1_Factor <- Exp1 |>
+  mutate(WordType = factor(WordType, levels = c("attractor", "target", "control", "implied")))
 
-## Discussion
+Exp1_Factor <- Exp1_Factor |>
+  as.integer(Exp1_Factor$Response)
+```
 
-*Write a brief discussion of the your model results in light of the research question.*
+```{r}
+#| label: Factor and Filter for Exp2
+
+Exp2_Filt <- Exp2 |>
+  filter(Accuracy == 1, Confusion == 0) |>
+  mutate(WordType = factor(WordType, levels = c("attractor", "target", "control")))
+
+Exp2_Filt <- Exp2_Filt |>
+  as.integer(Exp2_Filt$Rating)
+```
+
+##Preliminary Plotting
+```{r}
+#| label: Experiment 1 Plotting Code
+
+#Scatter and Violin plot
+Exp1_Factor |>
+  ggplot(aes(WordType, as.numeric(Response))) +
+  
+  geom_jitter(width = 0.3, height = 0.25, size = 0.75, alpha = 0.5) +
+  
+  geom_violin(alpha = 0.2, linewidth = 0.4, color = "black", fill = "red") +
+  
+  scale_y_continuous(
+    breaks = 1:7
+  ) +
+  
+  labs(
+    x = "Word Type",
+    y = "Response (1-7)"
+  ) +
+  
+  theme(
+    legend.position = "none",
+  ) +
+  
+  coord_flip()
+
+#Bar chart
+Exp1_Factor |>
+  ggplot(aes(WordType, fill = factor(Response))) +
+  
+  geom_bar(position = "fill") + 
+  
+  scale_fill_brewer(palette = "Blues") +
+  
+   scale_y_continuous(
+    breaks = 1:7
+  ) +
+  
+  scale_y_reverse() +
+  
+  labs(
+    x = "Word Type",
+    y = "Response (1-7)",
+    fill = "Rating"
+  ) +
+  
+  guides(fill = guide_legend(reverse = T)) +
+  
+   theme(
+     axis.text.x = element_blank(),
+     axis.ticks.x = element_blank()
+   ) +
+  
+  coord_flip()
+```
+
+```{r}
+#| label: Experiment 2 Plotting Code
+
+#Scatter and Violin plot
+Exp2_Filt |>
+  ggplot(aes(WordType, as.numeric(Rating))) +
+  
+  geom_jitter(width = 0.3, height = 0.25, size = 0.75, alpha = 0.5) +
+  
+  geom_violin(alpha = 0.2, linewidth = 0.4, color = "black", fill = "red") +
+  
+  scale_y_continuous(
+    breaks = 1:7
+  ) +
+  
+  labs(
+    x = "Word Type",
+    y = "Response (1-7)"
+  ) +
+  
+  theme(
+    legend.position = "none",
+  ) +
+  
+  coord_flip()
+
+#Bar chart
+Exp2_Filt |>
+  ggplot(aes(WordType, fill = factor(Rating))) +
+  
+  geom_bar(position = "fill") + 
+  
+  scale_fill_brewer(palette = "Blues") +
+  
+   scale_y_continuous(
+    breaks = 1:7
+  ) +
+  
+  scale_y_reverse() +
+  
+  labs(
+    x = "Word Type",
+    y = "Response (1-7)",
+    fill = "Rating"
+  ) +
+  
+  guides(fill = guide_legend(reverse = T)) +
+  
+   theme(
+     axis.text.x = element_blank(),
+     axis.ticks.x = element_blank()
+   ) +
+  
+  coord_flip()
+```
+
+##Experiments 1/2 Cumulative Analysis Code
+```{r}
+#| label: Experiment 1 Cumulative RM
+Exp1_Factor$Response <- ordered(Exp1_Factor$Response, levels = 1:7)
+
+Exp1_bm <- brm(
+  formula = Response ~ WordType + (1 | Subject) + (1 | Item),
+  #Note the "(1 | ___) for Subject and Item denotes a random intercept for each participant and item, essentially grouping each participant's responses together. The intercepts are random as R calculates the intercept for each subject and item individually.
+  family = cumulative(link = "logit"),
+  data = Exp1_Factor,
+  seed = 1272,
+  file = "cache/Exp1_bm"
+)
+
+summary(Exp1_bm)
+
+pp_check(Exp1_bm)
+
+conditional_effects(Exp1_bm)
+#Note: Attractor is the reference category in WordType, so other values will be compared with it. In summary, because the other values are negative, sentences containing an Attractor word (words more iconically associated with the novel word) were more highly rated.
+```
+
+```{r}
+#| label: Experiment 2 Cumulative RM
+
+Exp2_Filt$Rating <- ordered(Exp2_Filt$Rating, levels = 1:7)
+
+Exp2_bm <- brm(
+  formula = Rating ~ WordType + (1 | Subject) + (1 | Item),
+  family = cumulative(link = "logit"),
+  data = Exp2_Filt,
+  seed = 1272,
+  file = "cache/Exp2_bm"
+)
+
+summary(Exp2_bm)
+
+pp_check(Exp2_bm)
+
+conditional_effects(Exp2_bm)
+```
+
+##Experiment 1 Gaussian Analysis Code 
+```{r} 
+#| label: Obtain summary measures
+
+#Note: Summary measure for numeric discrete variables considered (see preliminary cumulative model above).
+
+Exp1_summ <- Exp1_Factor |>
+group_by(WordType) |>
+summarise(
+min = min(Response), 
+max = max(Response), 
+range = max - min, 
+median = median(Response)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp1_summ
+```
+
+```{r}
+#| label: Output as table
+
+# Output the summaries as a table
+knitr::kable(
+Exp1_summ,
+digits = 2,
+col.names = c("Word Type", "mean", "median", "SD")
+) ## again, which summary measures are we using?
+```
+
+```{r}
+#| label: Fit Gaussian model
+
+
+Exp1_bm <- brm(
+  formula = Response ~ WordType,
+    family = gaussian,
+    data = Exp1_Factor,
+    seed = 1272,
+    file = "cache/Exp1_bm"
+)
+```
+
+```{r}
+#| label: Summary and plotting
+
+# Obtain summary measures
+summary(Exp1_bm)
+
+# Plot posterior probability densities
+mcmc_dens(Exp1_bm, pars = c("b_Intercept", "b_WordTypecontrol", "b_WordTypetarget", "b_WordTypeimplied", "sigma"))
+
+# Get CrIs
+# 90%
+fixef(Exp1_bm, probs = c(0.05, 0.95)) |> round(2)
+# 80%
+fixef(Exp1_bm, probs = c(0.1, 0.9)) |> round(2)
+# 70%
+fixef(Exp1_bm, probs = c(0.15, 0.85)) |> round(2)
+# 60%
+fixef(Exp1_bm, probs = c(0.2, 0.8)) |> round(2)
+
+# Get MCMC drawss
+Exp1_bm_draws <- as_draws_df(Exp1_bm)
+
+# Get expected values
+Exp1_bm_draws <- Exp1_bm_draws |>
+mutate(
+  attractor = b_Intercept,
+  target = b_Intercept + b_WordTypetarget,
+  control = b_Intercept + b_WordTypecontrol,
+  implied = b_Intercept + b_WordTypeimplied
+)
+
+# Pivot draws
+Exp1_bm_long <- Exp1_bm_draws |>
+select(attractor, target, control, implied) |>
+pivot_longer(everything(), names_to = "WordType", values_to = "epred")
+
+Exp1_bm_long
+
+# Plot
+Exp1_bm_long |>
+ggplot(aes(epred, WordType)) +
+stat_halfeye(.width = c(0.5, 0.95)) +
+  labs(
+    x = "Ratings", y = "Word Type"
+)
+
+# Plot expected values
+conditional_effects(Exp1_bm, effects = "WordType")
+
+# Also pp_check
+pp_check(Exp1_bm)
+```
+
+```{r}
+#| label: Model diagnostics
+
+### Diagnostic checks see model summary
+
+# Check MCMC chains with trace plot
+mcmc_trace(Exp1_bm, regex_pars = "^b_|sigma")
+```
+
+We fitted a Bayesian regression model using the brms package (Bürkner 2017) in R (R Core Team 2025). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor... 
+
+The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 1 for the regression coefficients table... 
+
+```{r}
+#| label: Table 1
+
+# Regression coefficients of a Bayesian model of Likert scale ratings
+
+fixef(Exp1_bm) |> round(2) |> knitr::kable()
+```
+
+##Experiment 2 Gaussian Analysis Code
+```{r} 
+#| label: Obtain summary measures
+#Make factors and change levels required here?? (bc we did for other model iirc)
+
+#NB: if we're treating the Likert scale as numeric discrete here (below I am treating it as numeric continuous), we really only want median, min/max, and range!
+
+Exp2_summ <- Exp2_Filt |>
+group_by(WordType) |>
+summarise(
+min = min(Rating), 
+max = max(Rating), 
+range = max - min, 
+median = median(Rating)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp2_summ
+```
+
+```{r}
+#| label: Output as table
+
+# Output the summaries as a table
+knitr::kable(
+Exp2_summ,
+digits = 2,
+col.names = c("Word Type", "mean", "median", "SD")
+) ## again, which summary measures are we using?
+```
+
+```{r}
+#| label: Fit Gaussian model
+
+
+Exp2_bm <- brm(
+    formula = Rating ~ WordType,
+    family = gaussian,
+    data = Exp2_Filt,
+    seed = 1272,
+    file = "cache/Exp2_bm"
+)
+```
+
+```{r}
+#| label: Summary and plotting
+
+# Obtain summary measures
+summary(Exp2_bm)
+
+# Plot posterior probability densities
+mcmc_dens(Exp2_bm, pars = c("b_Intercept", "b_WordTypecontrol", "b_WordTypetarget", "sigma"))
+
+# Get CrIs
+# 90%
+fixef(Exp2_bm, probs = c(0.05, 0.95)) |> round(2)
+# 80%
+fixef(Exp2_bm, probs = c(0.1, 0.9)) |> round(2)
+# 70%
+fixef(Exp2_bm, probs = c(0.15, 0.85)) |> round(2)
+# 60%
+fixef(Exp2_bm, probs = c(0.2, 0.8)) |> round(2)
+
+# Get MCMC drawss
+Exp2_bm_draws <- as_draws_df(Exp2_bm)
+
+# Get expected values
+Exp2_bm_draws <- Exp2_bm_draws |>
+mutate(
+  attractor = b_Intercept,
+  target = b_Intercept + b_WordTypetarget,
+  control = b_Intercept + b_WordTypecontrol
+)
+
+# Pivot draws
+Exp2_bm_long <- Exp2_bm_draws |>
+select(attractor, target, control) |>
+pivot_longer(everything(), names_to = "WordType", values_to = "epred")
+
+Exp2_bm_long
+
+# Plot
+Exp2_bm_long |>
+ggplot(aes(epred, WordType)) +
+stat_halfeye(.width = c(0.5, 0.95)) +
+  labs(
+    x = "Ratings", y = "Word Type"
+)
+
+# Plot expected values
+conditional_effects(Exp2_bm, effects = "WordType")
+
+# Also pp_check
+pp_check(Exp2_bm)
+```
+
+```{r}
+#| label: Model diagnostics
+
+### Diagnostic checks see model summary
+
+# Check MCMC chains with trace plot
+mcmc_trace(Exp2_bm, regex_pars = "^b_|sigma")
+```
+
+We fitted a Bayesian regression model using the brms package (Bürkner 2017) in R (R Core Team 2025). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor... 
+
+The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 1 for the regression coefficients table... 
+
+```{r}
+#| label: Table 1
+
+# Regression coefficients of a Bayesian model of Likert scale ratings
+
+fixef(Exp2_bm) |> round(2) |> knitr::kable()
+```
