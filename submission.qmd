@@ -32,9 +32,6 @@ Exp2 <- read.table("data/Exp2.txt", header = TRUE)
 
 Exp1_Factor <- Exp1 |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control", "implied")))
-
-Exp1_Factor <- Exp1_Factor |>
-  as.integer(Exp1_Factor$Response)
 ```
 
 ```{r}
@@ -43,9 +40,6 @@ Exp1_Factor <- Exp1_Factor |>
 Exp2_Filt <- Exp2 |>
   filter(Accuracy == 1, Confusion == 0) |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control")))
-
-Exp2_Filt <- Exp2_Filt |>
-  as.integer(Exp2_Filt$Rating)
 ```
 
 ##Preliminary Plotting
@@ -161,50 +155,8 @@ Exp2_Filt |>
   coord_flip()
 ```
 
-##Experiments 1/2 Cumulative Analysis Code
+##Experiment 1 Summary Measures
 ```{r}
-#| label: Experiment 1 Cumulative RM
-Exp1_Factor$Response <- ordered(Exp1_Factor$Response, levels = 1:7)
-
-Exp1_bm <- brm(
-  formula = Response ~ WordType + (1 | Subject) + (1 | Item),
-  #Note the "(1 | ___) for Subject and Item denotes a random intercept for each participant and item, essentially grouping each participant's responses together. The intercepts are random as R calculates the intercept for each subject and item individually.
-  family = cumulative(link = "logit"),
-  data = Exp1_Factor,
-  seed = 1272,
-  file = "cache/Exp1_bm"
-)
-
-summary(Exp1_bm)
-
-pp_check(Exp1_bm)
-
-conditional_effects(Exp1_bm)
-#Note: Attractor is the reference category in WordType, so other values will be compared with it. In summary, because the other values are negative, sentences containing an Attractor word (words more iconically associated with the novel word) were more highly rated.
-```
-
-```{r}
-#| label: Experiment 2 Cumulative RM
-
-Exp2_Filt$Rating <- ordered(Exp2_Filt$Rating, levels = 1:7)
-
-Exp2_bm <- brm(
-  formula = Rating ~ WordType + (1 | Subject) + (1 | Item),
-  family = cumulative(link = "logit"),
-  data = Exp2_Filt,
-  seed = 1272,
-  file = "cache/Exp2_bm"
-)
-
-summary(Exp2_bm)
-
-pp_check(Exp2_bm)
-
-conditional_effects(Exp2_bm)
-```
-
-##Experiment 1 Gaussian Analysis Code 
-```{r} 
 #| label: Obtain summary measures
 
 #Note: Summary measure for numeric discrete variables considered (see preliminary cumulative model above).
@@ -224,6 +176,74 @@ across(where(is.numeric), round, digits = 2)
 Exp1_summ
 ```
 
+
+##Experiment 2 Summary Measures
+```{r}
+#| label: Obtain summary measures
+
+Exp2_summ <- Exp2_Filt |>
+group_by(WordType) |>
+summarise(
+min = min(Rating), 
+max = max(Rating), 
+range = max - min, 
+median = median(Rating)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp2_summ
+```
+
+##Experiments 1/2 Cumulative Analysis Code
+```{r}
+#| label: Experiment 1 Cumulative RM
+Exp1_Factor <- Exp1_Factor |>
+  mutate(Response_Ord = ordered(Response))
+
+Exp1_bm <- brm(
+  formula = Response_Ord ~ WordType + (1 | Subject) + (1 | Item),
+  #Note the "(1 | ___) for Subject and Item denotes a random intercept for each participant and item, essentially grouping each participant's responses together. The intercepts are random as R calculates the intercept for each subject and item individually.
+  family = cumulative(link = "logit"),
+  data = Exp1_Factor,
+  seed = 1272,
+  file = "cache/Exp1_bm_cumulative"
+)
+
+summary(Exp1_bm)
+
+pp_check(Exp1_bm)
+
+conditional_effects(Exp1_bm)
+#Note: Attractor is the reference category in WordType, so other values will be compared with it. In summary, because the other values are negative, sentences containing an Attractor word (words more iconically associated with the novel word) were more highly rated.
+```
+
+```{r}
+#| label: Experiment 2 Cumulative RM
+
+Exp2_Filt <- Exp2_Filt |>
+  mutate(Rating_Ord = ordered(Rating))
+
+Exp2_Filt$Rating_Ord <- ordered(Exp2_Filt$Rating, levels = 1:7)
+
+Exp2_bm <- brm(
+  formula = Rating_Ord ~ WordType + (1 | Subject) + (1 | Item),
+  family = cumulative(link = "logit"),
+  data = Exp2_Filt,
+  seed = 1272,
+  file = "cache/Exp2_bm_cumulative"
+)
+
+summary(Exp2_bm)
+
+pp_check(Exp2_bm)
+
+conditional_effects(Exp2_bm)
+```
+
+##Experiment 1 Gaussian Analysis Code 
+
 ```{r}
 #| label: Output as table
 
@@ -231,13 +251,12 @@ Exp1_summ
 knitr::kable(
 Exp1_summ,
 digits = 2,
-col.names = c("Word Type", "mean", "median", "SD")
+col.names = c("Word Type", "min", "max", "range", "median")
 ) ## again, which summary measures are we using?
 ```
 
 ```{r}
 #| label: Fit Gaussian model
-
 
 Exp1_bm <- brm(
   formula = Response ~ WordType,
@@ -323,27 +342,6 @@ fixef(Exp1_bm) |> round(2) |> knitr::kable()
 ```
 
 ##Experiment 2 Gaussian Analysis Code
-```{r} 
-#| label: Obtain summary measures
-#Make factors and change levels required here?? (bc we did for other model iirc)
-
-#NB: if we're treating the Likert scale as numeric discrete here (below I am treating it as numeric continuous), we really only want median, min/max, and range!
-
-Exp2_summ <- Exp2_Filt |>
-group_by(WordType) |>
-summarise(
-min = min(Rating), 
-max = max(Rating), 
-range = max - min, 
-median = median(Rating)
-) |>
-mutate(
-across(where(is.numeric), round, digits = 2)
-)
-
-Exp2_summ
-```
-
 ```{r}
 #| label: Output as table
 
@@ -351,13 +349,12 @@ Exp2_summ
 knitr::kable(
 Exp2_summ,
 digits = 2,
-col.names = c("Word Type", "mean", "median", "SD")
+col.names = c("Word Type", "min", "mxa", "range", "median")
 ) ## again, which summary measures are we using?
 ```
 
 ```{r}
 #| label: Fit Gaussian model
-
 
 Exp2_bm <- brm(
     formula = Rating ~ WordType,
