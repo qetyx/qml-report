@@ -5,11 +5,19 @@ date: last-modified
 format:
   pdf: default
   html: default
-bibliography: references.bib
 ---
-##Housekeeping Code
+
+|  |  |
+|-----------------------|------------------------------------------------|
+| Group Project title | A Bayesian re-analysis of form-based semantic shifts in word learning |
+| Group members | MEMBER 1, MEMBER 2, MEMBER 3 (use EXAM NUMBERS) |
+
+# Background
+
 ```{r}
-#| label: Package Loading Bay
+#| label: Read packages
+#| message: false
+#| warning: false
 
 library(brms)
 library(tidyverse)
@@ -20,12 +28,61 @@ library(posterior)
 library(scales)
 ```
 
+This report presents our re-analysis of the data from Haslett and Cai (2021) using Bayesian approach. The original paper hypothesised that some words can shift their meaning towards words that look similar. To prove that such form-based shifts occur during the word-learning process, the researchers conducted two experiments on the crowd-sourcing platform Prolific. The participants had to learn novel words, some of which share phonetic resemblance with existing words, and then apply the inferred meaning to other contexts. The study found that words that are similar to existing words are more likely to shift in meaning, as opposed to control words that were learned in identical contexts.
+
+# Literature review
+
+The study describes form-based semantic shift as a process that occurs when a word’s meaning is altered to become more similar to a word that is phonologically or orthographically similar. For example, it was thought that the word expunge had its original meaning shifted to “wiping away” in order to bring it more in line with the similar, but etymologically unrelated sponge. The idea that the shape and sound of a word is linked to its meaning is known as relative iconicity. However, the relationships between such word forms and semantic shifts lacked sufficient theoretical grounding. The study therefore aims to find empirical evidence for relative iconicity as a result of semantic change during word learning.
+
+It is proposed that form-based semantic shift gives rise to relative iconicity, a relationship between words with similar forms and meanings. Evidence for relative iconicity is described as rare and anecdotal, and it is difficult to determine whether examples have arisen from form-based semantic shifts, shared etymology, sound symbolism, or by coincidence.
+
+# Research Questions and Hypotheses
+
+The original study employed a frequentist approach to investigate whether semantic shifts were motivated by form, and an effect was found to support this. Our re-analysis questions whether the same effect will be observed under a Bayesian approach. If there is a correlation between semantic shifts and word form, we should be able to obtain results similar to the ones obtained in the original study.
+
+# Methodology of the original study
+
+Haslett and Cai (2021) conducted two experiments. The first used a list of 30 keywords. Some of these were existing English control words, and the others were novel, invented by the researchers. Of the invented words, some attractor words were made deliberately to look like some of the real target words, while the rest were made to stand on their own. The researchers then took 47 female and 13 male native British English speakers aged 20-50 years old from the online platform Prolific and had them read three sentences. The sentences were not related to one another, but each used the same keyword in different contexts. The first sentence provided additional context as to the word’s intended meaning, while the second and third lacked any. The third was also accompanied by a comprehension question for the participants. The participants were then asked to answer the question using a seven-point Likert scale. The second experiment was conducted in order to clean up some of the unforeseen problems with the first. For example, several of the novel attractor words from the first experiment were similarly spelt to the real target words, and in quick reading, participants could have misread them as such. So, before embarking on the second experiment, the participants were given time to study the list of words and practice typing them to ensure they knew the true spellings. Any participants who failed this test would then be excluded from the findings. Furthermore, the invented words were adjusted to have the same amount of letters as the preexisting words, as in the initial experiment, they were longer on average. In total, an additional 48 women and 12 men of similar ages from Prolific who had not taken part in the first experiment completed the second.
+
+# The original study's results
+
+The study’s results showed that newly learnt words shift semantically towards words that are similar in form, suggesting that form-based semantic shift is a frequent and uncoincidental consequence of the word learning process. Both experiments show similar ratings (β = -0.31, SE = 0.21, t = -1.45, p = .150), and a robust effect of semantic shifts. The p-value indicates that the difference between the two experiments is insignificant, despite some revisions. Target words received closer ratings to attractors compared to control words (β = 0.32, SE = 0.08, t = 4.26, p \< .001). Therefore, the results support the hypothesis that such semantic shifts are not incidental.
+
+# Methodology of this project
+
+Our project group used the metadata from the original study (Haslett and Cai, 2021), available on open access, to conduct a Bayesian reanalysis. In contrast to the original study’s frequentist approach, a Bayesian framework allows us to estimate the probability of an effect, considering observations from data and prior assumptions. By adopting this alternative statistical analysis, we can assess the robustness of the study’s original findings.
+
+We initially fitted a cumulative ordinal regression model, which is appropriate for discrete variables such as Likert scale values (Bürkner and Vuorre, 2019). While we present the plots for this model, a full analysis was beyond the scope of this project. We additionally fitted a Gaussian model, which is not suitable for Likert scale values, but allows us to interpret the model output and perform a full regression analysis on the data.
+
+Note that while this project conducts Bayesian reanalyses for both experiments, our discussion focuses on Experiment 2, as the original study based their final conclusions on this experiment.
+
+# Open Research statement
+
+The Research Compendium of this study (including data and code) is available at <https://github.com/qetyx/qml-report>.
+
+We have structured the compendium as follows:
+
+- The `data` folder contains the data from @HaslettandCai2021 and a `cache` folder which contains the cached output of the brms models we fit below.
+
+- The analysis file is `submission.qmd`.
+
+Running the code in this file will reproduce the analysis (note that the Bayesian model output is cached, so the Bayesian model will not be fit again when running the code).
+
+# Data
+
+## Read and process the data
+
 ```{r}
-#| label: Data Pull
+#| label: Read data
+#| message: false
 
 Exp1 <- read.table("data/Exp1.txt", header = TRUE)
 Exp2 <- read.table("data/Exp2.txt", header = TRUE)
 ```
+
+## Summary measures for raw data
+
+We factored the data for Experiment 1 to match the order that was presented in the original study.
 
 ```{r}
 #| label: Factor for Exp1
@@ -33,6 +90,8 @@ Exp2 <- read.table("data/Exp2.txt", header = TRUE)
 Exp1_Factor <- Exp1 |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control", "implied")))
 ```
+
+We calculated the appropriate summary measures for numeric discrete variables.
 
 ```{r}
 #| label: Summary measures for Exp1
@@ -47,6 +106,8 @@ across(where(is.numeric), round, digits = 2)
 
 Exp1_summ
 ```
+
+We also factored the data for Experiment 2 and filtered to only include accurate responses and remove cases of confusion.
 
 ```{r}
 #| label: Factor and Filter for Exp2
@@ -74,11 +135,14 @@ Exp2_summ <- Exp2_Filt |>
 Exp2_summ
 ```
 
-##Preliminary Plotting
+## Descriptive statistics
+
+We visualised the data with both a scatter and violin plot as well as a bar chart for Experiment 1 and 2, respectively.
+
 ```{r}
 #| label: Experiment 1 Plotting Code
 
-#Scatter and Violin plot
+# Scatter and Violin plot
 Exp1_Factor |>
   ggplot(aes(WordType, as.numeric(Response))) +
   
@@ -101,7 +165,7 @@ Exp1_Factor |>
   
   coord_flip()
 
-#Bar chart
+# Bar chart
 Exp1_Factor |>
   ggplot(aes(WordType, fill = factor(Response))) +
   
@@ -131,10 +195,12 @@ Exp1_Factor |>
   coord_flip()
 ```
 
+The Likert scale ratings were highest for the Word Type 'attractor' (6, 7).
+
 ```{r}
 #| label: Experiment 2 Plotting Code
 
-#Scatter and Violin plot
+# Scatter and Violin plot
 Exp2_Filt |>
   ggplot(aes(WordType, as.numeric(Rating))) +
   
@@ -157,7 +223,7 @@ Exp2_Filt |>
   
   coord_flip()
 
-#Bar chart
+# Bar chart
 Exp2_Filt |>
   ggplot(aes(WordType, fill = factor(Rating))) +
   
@@ -187,11 +253,14 @@ Exp2_Filt |>
   coord_flip()
 ```
 
-##Experiment 1 Summary Measures
-```{r}
-#| label: Obtain summary measures
+As for Experiment 1, the Likert scale ratings were again highest for the Word Type 'attractor'.
 
-#Note: Summary measure for numeric discrete variables considered (see preliminary cumulative model above).
+### Experiment 1 Summary Measures
+
+```{r}
+#| label: Obtain summary measures for Experiment 1
+
+# Note: Summary measure for numeric discrete variables considered (see preliminary cumulative model above).
 
 Exp1_summ <- Exp1_Factor |>
 group_by(WordType) |>
@@ -208,9 +277,10 @@ across(where(is.numeric), round, digits = 2)
 Exp1_summ
 ```
 
-##Experiment 2 Summary Measures
+### Experiment 2 Summary Measures
+
 ```{r}
-#| label: Obtain summary measures
+#| label: Obtain summary measures for Experiment 2
 
 Exp2_summ <- Exp2_Filt |>
 group_by(WordType) |>
@@ -227,15 +297,20 @@ across(where(is.numeric), round, digits = 2)
 Exp2_summ
 ```
 
-##Experiments 1/2 Cumulative Analysis Code
+# Regression modelling
+
+We fitted cumulative ordinal regression models for each of the experiments as outlined in our methodology.
+
+## Experiments 1 and 2 Cumulative Analysis Code
+
 ```{r}
 #| label: Experiment 1 Cumulative RM
+
 Exp1_Factor <- Exp1_Factor |>
   mutate(Response_Ord = ordered(Response))
 
 Exp1_bm <- brm(
   formula = Response_Ord ~ WordType + (1 | Subject) + (1 | Item),
-  #Note the "(1 | ___) for Subject and Item denotes a random intercept for each participant and item, essentially grouping each participant's responses together. The intercepts are random as R calculates the intercept for each subject and item individually.
   family = cumulative(link = "logit"),
   data = Exp1_Factor,
   seed = 1272,
@@ -247,7 +322,6 @@ summary(Exp1_bm)
 pp_check(Exp1_bm)
 
 conditional_effects(Exp1_bm)
-#Note: Attractor is the reference category in WordType, so other values will be compared with it. In summary, because the other values are negative, sentences containing an Attractor word (words more iconically associated with the novel word) were more highly rated.
 ```
 
 ```{r}
@@ -273,20 +347,23 @@ pp_check(Exp2_bm)
 conditional_effects(Exp2_bm)
 ```
 
-##Experiment 1 Gaussian Analysis Code 
+We then also fitted Gaussian regression models for both experiments.
+
+## Experiment 1 Gaussian Analysis Code
+
 ```{r}
-#| label: Output as table
+#| label: Output Experiment 1 summaries as table 
 
 # Output the summaries as a table
 knitr::kable(
 Exp1_summ,
 digits = 2,
 col.names = c("Word Type", "min", "max", "range", "median")
-) ## again, which summary measures are we using?
+)
 ```
 
 ```{r}
-#| label: Fit Gaussian model
+#| label: Fit Gaussian model for Experiment 1
 
 Exp1_bm <- brm(
   formula = Response ~ WordType,
@@ -298,7 +375,7 @@ Exp1_bm <- brm(
 ```
 
 ```{r}
-#| label: Summary and plotting
+#| label: Summary and plotting for Experiment 1
 
 # Obtain summary measures
 summary(Exp1_bm)
@@ -316,7 +393,7 @@ fixef(Exp1_bm, probs = c(0.15, 0.85)) |> round(2)
 # 60%
 fixef(Exp1_bm, probs = c(0.2, 0.8)) |> round(2)
 
-# Get MCMC drawss
+# Get MCMC draws
 Exp1_bm_draws <- as_draws_df(Exp1_bm)
 
 # Get expected values
@@ -351,19 +428,6 @@ pp_check(Exp1_bm)
 ```
 
 ```{r}
-#| label: Model diagnostics
-
-### Diagnostic checks see model summary
-
-# Check MCMC chains with trace plot
-mcmc_trace(Exp1_bm, regex_pars = "^b_|sigma")
-```
-
-We fitted a Bayesian regression model using the brms package (Bürkner 2017) in R (R Core Team 2025). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor... 
-
-The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 1 for the regression coefficients table... 
-
-```{r}
 #| label: Table 1
 
 # Regression coefficients of a Bayesian model of Likert scale ratings
@@ -371,9 +435,10 @@ The model was fitted with four MCMC chains, each with 2000 iterations, of which 
 fixef(Exp1_bm) |> round(2) |> knitr::kable()
 ```
 
-##Experiment 2 Gaussian Analysis Code
+## Experiment 2 Gaussian Analysis Code
+
 ```{r}
-#| label: Output as table
+#| label: Output Experiment 2 summaries as table
 
 # Output the summaries as a table
 knitr::kable(
@@ -384,7 +449,7 @@ col.names = c("Word Type", "min", "mxa", "range", "median")
 ```
 
 ```{r}
-#| label: Fit Gaussian model
+#| label: Fit Gaussian model for Experiment 2
 
 Exp2_bm <- brm(
     formula = Rating ~ WordType,
@@ -396,7 +461,7 @@ Exp2_bm <- brm(
 ```
 
 ```{r}
-#| label: Summary and plotting
+#| label: Summary and plotting for Experiment 2
 
 # Obtain summary measures
 summary(Exp2_bm)
@@ -414,7 +479,7 @@ fixef(Exp2_bm, probs = c(0.15, 0.85)) |> round(2)
 # 60%
 fixef(Exp2_bm, probs = c(0.2, 0.8)) |> round(2)
 
-# Get MCMC drawss
+# Get MCMC draws
 Exp2_bm_draws <- as_draws_df(Exp2_bm)
 
 # Get expected values
@@ -447,23 +512,35 @@ conditional_effects(Exp2_bm, effects = "WordType")
 pp_check(Exp2_bm)
 ```
 
+## Model diagnostics
+
+Below are the model diagnostics for the Gaussian regression model we fitted for Experiment 2. The Rhat values are 1, indicating convergence. The bulk and tail Estimated Sample Size were sufficient, indicating that the posterior mean and median are robust and that the model has efficiently explored rare or extreme values. The trace plots suggest that the chains have mixed well. Nevertheless, the posterior predictive plot majorly deviates from the observed distribution, showing that a Gaussian model is inadequate for interpreting Likert scale values. If we compare this to the posterior predictive plot of the cumulative ordinal regression model, it is obvious that that model is better-suited for this type of data.
+
 ```{r}
 #| label: Model diagnostics
-
-### Diagnostic checks see model summary
 
 # Check MCMC chains with trace plot
 mcmc_trace(Exp2_bm, regex_pars = "^b_|sigma")
 ```
 
-We fitted a Bayesian regression model using the brms package (Bürkner 2017) in R (R Core Team 2025). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor... 
+# Discussion
 
-The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 1 for the regression coefficients table... 
+## Experiment 2
+
+THIS NEEDS TO BE REWRITTEN
+
+We fitted a Bayesian regression model using the brms package (Bürkner 2017) in R (R Core Team 2025). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor...
+
+The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 2 for the regression coefficients table...
 
 ```{r}
-#| label: Table 1
+#| label: Table 2
 
 # Regression coefficients of a Bayesian model of Likert scale ratings
 
 fixef(Exp2_bm) |> round(2) |> knitr::kable()
 ```
+
+# References
+
+\[pull the references\]
