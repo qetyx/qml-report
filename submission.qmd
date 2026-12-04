@@ -32,10 +32,24 @@ Exp2 <- read.table("data/Exp2.txt", header = TRUE)
 
 Exp1_Factor <- Exp1 |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control", "implied")))
-
-Exp1_Factor <- Exp1_Factor |>
-  as.integer(Exp1_Factor$Response)
 ```
+
+```{r}
+#| label: Summary measures for Exp1
+
+Exp1_summ <- Exp1_Factor |>
+group_by(WordType) |>
+summarise(median(Response), min(Response), max(Response), max(Response)-min(Response)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp1_summ
+```
+
+```
+
 
 ```{r}
 #| label: Factor and Filter for Exp2
@@ -43,9 +57,20 @@ Exp1_Factor <- Exp1_Factor |>
 Exp2_Filt <- Exp2 |>
   filter(Accuracy == 1, Confusion == 0) |>
   mutate(WordType = factor(WordType, levels = c("attractor", "target", "control")))
+```
 
-Exp2_Filt <- Exp2_Filt |>
-  as.integer(Exp2_Filt$Rating)
+```{r}
+#| label: Summary measures for Exp2
+
+Exp2_summ <- Exp2_Filt |>
+group_by(WordType) |>
+summarise(median(Rating), min(Rating), max(Rating), max(Rating)-min(Rating)
+) |>
+mutate(
+across(where(is.numeric), round, digits = 2)
+)
+
+Exp2_summ
 ```
 
 ##Preliminary Plotting
