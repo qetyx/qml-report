@@ -74,7 +74,6 @@ Exp2_summ <- Exp2_Filt |>
 Exp2_summ
 ```
 
-
 ##Preliminary Plotting
 ```{r}
 #| label: Experiment 1 Plotting Code
@@ -209,7 +208,6 @@ across(where(is.numeric), round, digits = 2)
 Exp1_summ
 ```
 
-
 ##Experiment 2 Summary Measures
 ```{r}
 #| label: Obtain summary measures
@@ -276,7 +274,6 @@ conditional_effects(Exp2_bm)
 ```
 
 ##Experiment 1 Gaussian Analysis Code 
-
 ```{r}
 #| label: Output as table
 
