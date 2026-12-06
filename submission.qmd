@@ -311,6 +311,19 @@ We fitted cumulative ordinal regression models for each of the experiments as ou
 
 ## Experiments 1 and 2 Cumulative analysis code
 
+The formula for the Experiment 1 ordinal regression model can be written out as: 
+
+$$
+\begin {aligned}
+Response &\sim Cumulative(\pi) \\
+logit(P(Response_i\le j)) &= \theta_j - \beta_{WordType_[i]} - u_{subject[i]} - v_{item[i]}
+\end {aligned}
+$$
+ - $theta_j$ are the category thresholds for $j, ..., j-1$
+ - $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, 2 for control, and 3 for implied
+ - $u_{subject[i]}$ is the random intercept for the Subject on trial $i$
+ - $v_{item[i]}$ is the random intercept for the Item on trial $i$
+ 
 ```{r}
 #| label: Experiment 1 Cumulative RM
 
@@ -331,6 +344,9 @@ pp_check(Exp1_bm)
 
 conditional_effects(Exp1_bm)
 ```
+$\hat{R}$ values are equal to or near 1. Bulk and Tail ESS values are sufficient.
+
+The formula for the Experiment 2 ordinal regression model is the same as Experiment 1 except that $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, and 2 for control.
 
 ```{r}
 #| label: Experiment 2 Cumulative RM
@@ -355,6 +371,7 @@ pp_check(Exp2_bm)
 
 conditional_effects(Exp2_bm)
 ```
+The model converged. $\hat{R}$ values are equal 1. Bulk and Tail ESS values are sufficient.
 
 We then also fitted Gaussian regression models for both experiments.
 
@@ -370,6 +387,15 @@ digits = 2,
 col.names = c("Word Type", "min", "max", "range", "median")
 )
 ```
+
+The formula for the Experiment 1 Gaussian model can be written out as such:
+$$ 
+\begin {aligned}
+Response_i &\sim Gaussian(\mu_i,\sigma) \\
+\mu_i &= \beta_0 + \beta_1 \cdot WordType_{[i]}
+\end {aligned}
+$$
+ $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, 2 for control, and 3 for implied
 
 ```{r}
 #| label: Fit Gaussian model for Experiment 1
@@ -402,6 +428,11 @@ fixef(Exp1_bm, probs = c(0.1, 0.9)) |> round(2)
 fixef(Exp1_bm, probs = c(0.15, 0.85)) |> round(2)
 # 60%
 fixef(Exp1_bm, probs = c(0.2, 0.8)) |> round(2)
+```
+
+```{r}
+#| label: MCMC draws for Experiment 1
+#| message: false
 
 # Get MCMC draws
 Exp1_bm_draws <- as_draws_df(Exp1_bm)
@@ -458,6 +489,8 @@ col.names = c("Word Type", "min", "mxa", "range", "median")
 )
 ```
 
+The formula for the Experiment 2 Gaussian model is the same as Experiment 1 except that $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, and 2 for control.
+
 ```{r}
 #| label: Fit Gaussian model for Experiment 2
 
@@ -489,6 +522,11 @@ fixef(Exp2_bm, probs = c(0.1, 0.9)) |> round(2)
 fixef(Exp2_bm, probs = c(0.15, 0.85)) |> round(2)
 # 60%
 fixef(Exp2_bm, probs = c(0.2, 0.8)) |> round(2)
+```
+
+``` {r}
+#| label: MCMC draws for Experiment 2
+#| message: false
 
 # Get MCMC draws
 Exp2_bm_draws <- as_draws_df(Exp2_bm)
