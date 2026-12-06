@@ -319,10 +319,14 @@ Response &\sim Cumulative(\pi) \\
 logit(P(Response_i\le j)) &= \theta_j - \beta_{WordType_[i]} - u_{subject[i]} - v_{item[i]}
 \end {aligned}
 $$
- - $theta_j$ are the category thresholds for $j, ..., j-1$
- - $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, 2 for control, and 3 for implied
- - $u_{subject[i]}$ is the random intercept for the Subject on trial $i$
- - $v_{item[i]}$ is the random intercept for the Item on trial $i$
+
+* $theta_j$ are the category thresholds for $j, ..., j-1$ 
+
+* $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, 2 for control, and 3 for implied 
+
+* $u_{subject[i]}$ is the random intercept for the Subject on trial $i$ 
+
+* $v_{item[i]}$ is the random intercept for the Item on trial $i$ 
  
 ```{r}
 #| label: Experiment 1 Cumulative RM
