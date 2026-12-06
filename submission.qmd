@@ -458,7 +458,6 @@ pivot_longer(everything(), names_to = "WordType", values_to = "epred")
 Exp1_bm_long
 
 # Table
-
 Exp1_bm_tab <- Exp1_bm_long |> 
   group_by(WordType) |> 
   summarise(
@@ -469,6 +468,14 @@ Exp1_bm_tab <- Exp1_bm_long |>
   )
 
 Exp1_bm_tab
+
+# Contrast
+Exp1_bm_draws <- Exp1_bm_draws |> 
+  mutate(
+    diff = target - control
+  )
+
+quantile2(Exp1_bm_draws$diff, probs = c(0.025, 0.975)) |> round(3)
 
 # Plot
 Exp1_bm_long |>
@@ -564,7 +571,6 @@ pivot_longer(everything(), names_to = "WordType", values_to = "epred")
 Exp2_bm_long
 
 # Table
-
 Exp2_bm_tab <- Exp2_bm_long |> 
   group_by(WordType) |> 
   summarise(
@@ -575,6 +581,14 @@ Exp2_bm_tab <- Exp2_bm_long |>
   )
 
 Exp2_bm_tab
+
+# Contrast
+Exp2_bm_draws <- Exp2_bm_draws |> 
+  mutate(
+    diff = target - control
+  )
+
+quantile2(Exp2_bm_draws$diff, probs = c(0.025, 0.975)) |> round(3)
 
 # Plot
 Exp2_bm_long |>
