@@ -469,6 +469,12 @@ Exp1_bm_tab <- Exp1_bm_long |>
 
 Exp1_bm_tab
 
+Exp1_bm_tab |> 
+  knitr::kable(
+    col.names = c("", "Mean", "SD", "95% CrI", "80% CrI", "60% CrI"),
+    digits = 3, align = c("rcccc")
+  )
+
 # Contrast
 Exp1_bm_draws <- Exp1_bm_draws |> 
   mutate(
@@ -581,6 +587,12 @@ Exp2_bm_tab <- Exp2_bm_long |>
   )
 
 Exp2_bm_tab
+
+Exp2_bm_tab |> 
+  knitr::kable(
+    col.names = c("", "Mean", "SD", "95% CrI", "80% CrI", "60% CrI"),
+    digits = 3, align = c("rcccc")
+  )
 
 # Contrast
 Exp2_bm_draws <- Exp2_bm_draws |> 
