@@ -105,6 +105,8 @@ We calculated the appropriate summary measures for numeric discrete variables.
 
 ```{r}
 #| label: Summary measures for Exp1
+#| message: false
+#| warning: FALSE
 
 # Summary measures for Exp1
 Exp1_summ <- Exp1_Factor |>
@@ -340,6 +342,7 @@ $$
 ```{r}
 #| label: Experiment 1 Cumulative RM
 #| message: false
+#| warning: FALSE
 
 # Experiment 1 Cumulative RM
 Exp1_Factor <- Exp1_Factor |>
@@ -384,9 +387,17 @@ Exp2_bm <- brm(
 summary(Exp2_bm)
 
 pp_check(Exp2_bm)
+```
+
+```{r}
+#| label: Exp2 C_RM Conditional Effects
+#| message: false
+#| warning: FALSE
 
 conditional_effects(Exp2_bm)
+
 ```
+
 The model converged. $\hat{R}$ values are equal to 1. Bulk and Tail ESS values are sufficient.
 
 We then also fitted Gaussian regression models for both experiments.
@@ -462,6 +473,12 @@ mutate(
   control = b_Intercept + b_WordTypecontrol,
   implied = b_Intercept + b_WordTypeimplied
 )
+```
+
+```{r}
+#| label: split 1.1
+#| message: false
+#| warning: FALSE
 
 # Pivot draws
 Exp1_bm_long <- Exp1_bm_draws |>
@@ -581,6 +598,12 @@ mutate(
   target = b_Intercept + b_WordTypetarget,
   control = b_Intercept + b_WordTypecontrol
 )
+```
+
+```{r}
+#| label: split 1.2
+#| message: false
+#| warning: false
 
 # Pivot draws
 Exp2_bm_long <- Exp2_bm_draws |>
@@ -629,6 +652,14 @@ conditional_effects(Exp2_bm, effects = "WordType")
 pp_check(Exp2_bm)
 ```
 
+```{r}
+#| label: Table 2
+
+# Regression coefficients of a Bayesian model of Likert scale ratings
+
+fixef(Exp2_bm) |> round(2) |> knitr::kable()
+```
+
 ## Model diagnostics
 
 Below are the model diagnostics for the Gaussian regression model we fitted for Experiment 2. The $\hat{R}$ values are 1, indicating convergence. The bulk and tail Estimated Sample Size were sufficient, indicating that the posterior mean and median are robust and that the model has efficiently explored rare or extreme values. The trace plots suggest that the chains have mixed well. Nevertheless, the posterior predictive plot majorly deviates from the observed distribution, showing that a Gaussian model is inadequate for interpreting Likert scale values. If we compare this to the posterior predictive plot of the cumulative ordinal regression model, it is obvious that the latter model is better-suited for this type of data.
@@ -642,20 +673,19 @@ mcmc_trace(Exp2_bm, regex_pars = "^b_|sigma")
 
 # Discussion
 
-## Experiment 2
+We anticipated that a Bayesian analysis would corroborate the original study’s findings that semantic shifts are motivated by form. The results of our Gaussian models for Experiments 1 and 2 are consistent with this.
 
-THIS NEEDS TO BE REWRITTEN
+Initially, a cumulative regression model was used to gain preliminary information about each experiment due to the measurable data being gathered using a Likert scale. Ultimately, this regression model was the proper one to employ; however, it was advised for us to use a Gaussian regression model. The draws and checks performed on the cumulative model align very closely with that of the data provided by @HaslettCai2021.
 
-We fitted a Bayesian regression model using the brms package (@Buerkner2020) in R (@RTeam2026). We used a Gaussian distribution for the outcome variable, Rating. We included Word Type (attractor/target/control) as the regression predictor...
+Based on the model results for Experiment 1, there is a 95% probability that the mean rating with target words is between 3.031 and 3.318 (mean = 3.176, SD = 0.075). For control words, the mean rating is between 2.625 and 2.912 at 95% confidence (mean = 2.771, SD = 0.074). For attractor words, the mean rating is between 4.956 and 5.254 (mean = 5.106, SD = 0.077). For implied words, the mean rating is between 2.112 and 2.401 (mean = 2.257, SD = 0.074). Finally, the difference in ratings between target and control words, with 95% probability, is between 0.197 and 0.615. The scores for target and control words are noticeably distinct, meaning that target words receive higher ratings than control words.
 
-The model was fitted with four MCMC chains, each with 2000 iterations, of which 1000 for warm-up. The default brms priors were used. See Table 2 for the regression coefficients table...
+Based on the model results for Experiment 2, there is a 95% probability that the mean rating with target words is between 2.647 and 2.897 (mean = 2.774, SD = 0.064). For control words, the mean rating is between 2.362 and 2.605 at 95% confidence (mean = 2.484, SD = 0.062). For attractor words, the mean rating is between 5.897 and 6.131 (mean = 6.015, SD = 0.060). Finally, the difference in ratings between target and control words, with 95% probability, is between 0.114 and 0.464. The scores for target and control words are noticeably distinct. As in Experiment 1, target words receive higher ratings than control words.
 
-```{r}
-#| label: Table 2
+Our results indicate similar findings to the original study, with higher ratings for target words compared to controls in both experiments. This pattern aligns with the suggestion that semantic shifts are motivated by form. The Bayesian approach allows us to calculate the uncertainty of the effect through the posterior distribution.
 
-# Regression coefficients of a Bayesian model of Likert scale ratings
+However, a limitation of our reanalysis is our use of Gaussian regression models to analyse ordinal data. The models treat the variables as continuous rather than discrete, so they do not accurately reflect the nature of the data. Consequently, although our results are consistent with the findings of the original study, our Gaussian analysis limits comparability. Therefore, it is not possible to confidently conclude that the original study is robust to a different approach as that would require a full cumulative regression analysis.
 
-fixef(Exp2_bm) |> round(2) |> knitr::kable()
-```
+# Conclusion
 
+A robustness assessment and reanalysis of @HaslettCai2021’s “New neighbours make bad fences: Form-based semantic shifts in word learning” was performed. In this reanalysis, the provided data was run through cumulative and Gaussian regression models in which the findings reflected those of the original findings. This study reinforces that novel words that are similar to existing words are, in fact, more likely to shift in meaning towards those existing words that are learned in identical contexts.
 # References
