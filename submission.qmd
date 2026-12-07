@@ -15,21 +15,7 @@ bibliography: references.bib
 
 # Background
 
-```{r}
-#| label: Read packages
-#| message: false
-#| warning: false
-
-library(brms)
-library(tidyverse)
-library(ggplot2)
-library(bayesplot)
-library(ggdist)
-library(posterior)
-library(scales)
-```
-
-This report presents our re-analysis of the data from @HaslettCai2021 using Bayesian approach. The original paper hypothesised that some words can shift their meaning towards words that look similar. To prove that such form-based shifts occur during the word-learning process, the researchers conducted two experiments on the crowd-sourcing platform Prolific. The participants had to learn novel words, some of which share phonetic resemblance with existing words, and then apply the inferred meaning to other contexts. The study found that words that are similar to existing words are more likely to shift in meaning, as opposed to control words that were learned in identical contexts.
+This report presents our re-analysis of the data from @HaslettCai2021 using a Bayesian approach. The original paper hypothesised that some words can shift their meaning towards words that look similar. To prove that such form-based shifts occur during the word-learning process, the researchers conducted two experiments on the crowd-sourcing platform Prolific. The participants had to learn novel words, some of which share phonetic resemblance with existing words, and then apply the inferred meaning to other contexts. The study found that words that are similar to existing words are more likely to shift in meaning, as opposed to control words that were learned in identical contexts.
 
 # Literature review
 
@@ -47,11 +33,11 @@ The original study employed a frequentist approach to investigate whether semant
 
 # The original study's results
 
-The study’s results showed that newly learnt words shift semantically towards words that are similar in form, suggesting that form-based semantic shift is a frequent and uncoincidental consequence of the word learning process. Both experiments show similar ratings ($\beta$ = -0.31, SE = 0.21, t = -1.45, p = .150), and a robust effect of semantic shifts. The p-value indicates that the difference between the two experiments is insignificant, despite some revisions. Target words received closer ratings to attractors compared to control words ($\beta$ = 0.32, SE = 0.08, t = 4.26, p \< .001). Therefore, the results support the hypothesis that such semantic shifts are not incidental.
+The study’s results showed that newly learnt words shift semantically towards words that are similar in form, suggesting that form-based semantic shift is a frequent and systematic consequence of the word learning process. Both experiments show similar ratings ($\beta$ = -0.31, SE = 0.21, t = -1.45, p = .150), and a robust effect of semantic shifts. The p-value indicates that the difference between the two experiments is insignificant, despite some revisions. Target words received closer ratings to attractors compared to control words ($\beta$ = 0.32, SE = 0.08, t = 4.26, p \< .001). Therefore, the results support the hypothesis that such semantic shifts are not incidental.
 
 # Methodology of this project
 
-Our project group used the metadata from the original study (@HaslettCai2021), available on open access, to conduct a Bayesian reanalysis. In contrast to the original study’s frequentist approach, a Bayesian framework allows us to estimate the probability of an effect, considering observations from data and prior assumptions. By adopting this alternative statistical analysis, we can assess the robustness of the study’s original findings.
+Our project group used the metadata from the original study (@HaslettCai2021), available on the Open Science Framework website, to conduct a Bayesian reanalysis. In contrast to the original study’s frequentist approach, a Bayesian framework allows us to estimate the probability of an effect, considering observations from data and prior assumptions. By adopting this alternative statistical analysis, we can assess the robustness of the original study’s findings.
 
 We initially fitted a cumulative ordinal regression model, which is appropriate for discrete variables such as Likert scale values (@BuerknerVuorre2019). While we present the plots for this model, a full analysis was beyond the scope of this project. We additionally fitted a Gaussian model, which is not suitable for Likert scale values, but allows us to interpret the model output and perform a full regression analysis on the data.
 
@@ -69,7 +55,25 @@ We have structured the compendium as follows:
 
 Running the code in this file will reproduce the analysis (note that the Bayesian model output is cached, so the Bayesian model will not be fit again when running the code).
 
-# Data
+# Data 
+
+## Read and process the data
+
+```{r}
+#| label: Read packages
+#| message: false
+#| warning: false
+
+# Attach packages
+library(brms)
+library(tidyverse)
+library(ggplot2)
+library(bayesplot)
+library(ggdist)
+library(posterior)
+library(scales)
+```
+
 
 ## Read and process the data
 
@@ -77,6 +81,7 @@ Running the code in this file will reproduce the analysis (note that the Bayesia
 #| label: Read data
 #| message: false
 
+# Read data
 Exp1 <- read.table("data/Exp1.txt", header = TRUE)
 Exp2 <- read.table("data/Exp2.txt", header = TRUE)
 ```
@@ -89,6 +94,7 @@ We factored the data for Experiment 1 to match the order that was presented in t
 #| label: Factor for Exp1
 #| message: false
 
+# Factor for Exp1
 Exp1_Factor <- Exp1 |>
   mutate(
     WordType = factor(
@@ -100,6 +106,7 @@ We calculated the appropriate summary measures for numeric discrete variables.
 ```{r}
 #| label: Summary measures for Exp1
 
+# Summary measures for Exp1
 Exp1_summ <- Exp1_Factor |>
 group_by(WordType) |>
 summarise(
@@ -118,6 +125,7 @@ We also factored the data for Experiment 2 and filtered to only include accurate
 ```{r}
 #| label: Factor and Filter for Exp2
 
+# Factor and Filter for Exp2
 Exp2_Filt <- Exp2 |>
   filter(Accuracy == 1, Confusion == 0) |>
   mutate(WordType = factor(WordType, levels = c(
@@ -127,6 +135,7 @@ Exp2_Filt <- Exp2 |>
 ```{r}
 #| label: Summary measures for Exp2
 
+# Summary measures for Exp2
 Exp2_summ <- Exp2_Filt |>
   group_by(WordType) |>
   summarise(
@@ -149,7 +158,7 @@ We visualised the data with both a scatter and violin plot as well as a bar char
 ```{r}
 #| label: Experiment 1 Plotting Code
 
-# Scatter and Violin plot
+# Exp1 scatter and violin plot
 Exp1_Factor |>
   ggplot(aes(WordType, as.numeric(Response))) +
   
@@ -172,7 +181,7 @@ Exp1_Factor |>
   
   coord_flip()
 
-# Bar chart
+# Exp 1 bar chart
 Exp1_Factor |>
   ggplot(aes(WordType, fill = factor(Response))) +
   
@@ -207,7 +216,7 @@ The Likert scale ratings were highest for the Word Type 'attractor' (6, 7).
 ```{r}
 #| label: Experiment 2 Plotting Code
 
-# Scatter and Violin plot
+# Exp 2 scatter and Violin plot
 Exp2_Filt |>
   ggplot(aes(WordType, as.numeric(Rating))) +
   
@@ -230,7 +239,7 @@ Exp2_Filt |>
   
   coord_flip()
 
-# Bar chart
+# Exp 2 bar chart
 Exp2_Filt |>
   ggplot(aes(WordType, fill = factor(Rating))) +
   
@@ -262,13 +271,12 @@ Exp2_Filt |>
 
 As for Experiment 1, the Likert scale ratings were again highest for the Word Type 'attractor'.
 
-### Experiment 1 summary measures
-
 ```{r}
 #| label: Obtain summary measures for Experiment 1
 
+# Experiment 1 summary measures
+
 # Note: Summary measure for numeric discrete variables considered 
-# (see preliminary cumulative model above).
 
 Exp1_summ <- Exp1_Factor |>
 group_by(WordType) |>
@@ -285,10 +293,11 @@ across(where(is.numeric), round, digits = 2)
 Exp1_summ
 ```
 
-### Experiment 2 summary measures
 
 ```{r}
 #| label: Obtain summary measures for Experiment 2
+
+# Experiment 2 summary measures
 
 Exp2_summ <- Exp2_Filt |>
 group_by(WordType) |>
@@ -330,7 +339,9 @@ $$
  
 ```{r}
 #| label: Experiment 1 Cumulative RM
+#| message: false
 
+# Experiment 1 Cumulative RM
 Exp1_Factor <- Exp1_Factor |>
   mutate(Response_Ord = ordered(Response))
 
@@ -356,6 +367,7 @@ The formula for the Experiment 2 ordinal regression model is the same as Experim
 #| label: Experiment 2 Cumulative RM
 #| message: false
 
+# Experiment 2 Cumulative RM
 Exp2_Filt <- Exp2_Filt |>
   mutate(Rating_Ord = ordered(Rating))
 
@@ -375,7 +387,7 @@ pp_check(Exp2_bm)
 
 conditional_effects(Exp2_bm)
 ```
-The model converged. $\hat{R}$ values are equal 1. Bulk and Tail ESS values are sufficient.
+The model converged. $\hat{R}$ values are equal to 1. Bulk and Tail ESS values are sufficient.
 
 We then also fitted Gaussian regression models for both experiments.
 
@@ -404,6 +416,7 @@ $$
 ```{r}
 #| label: Fit Gaussian model for Experiment 1
 
+# Fit Gaussian model for Experiment 1
 Exp1_bm <- brm(
   formula = Response ~ WordType,
     family = gaussian,
@@ -494,7 +507,6 @@ stat_halfeye(.width = c(0.5, 0.95)) +
 # Plot expected values
 conditional_effects(Exp1_bm, effects = "WordType")
 
-# Also pp_check
 pp_check(Exp1_bm)
 ```
 
@@ -524,6 +536,7 @@ The formula for the Experiment 2 Gaussian model is the same as Experiment 1 exce
 ```{r}
 #| label: Fit Gaussian model for Experiment 2
 
+# Fit Gaussian model for Experiment 2
 Exp2_bm <- brm(
     formula = Rating ~ WordType,
     family = gaussian,
@@ -613,13 +626,12 @@ stat_halfeye(.width = c(0.5, 0.95)) +
 # Plot expected values
 conditional_effects(Exp2_bm, effects = "WordType")
 
-# Also pp_check
 pp_check(Exp2_bm)
 ```
 
 ## Model diagnostics
 
-Below are the model diagnostics for the Gaussian regression model we fitted for Experiment 2. The Rhat values are 1, indicating convergence. The bulk and tail Estimated Sample Size were sufficient, indicating that the posterior mean and median are robust and that the model has efficiently explored rare or extreme values. The trace plots suggest that the chains have mixed well. Nevertheless, the posterior predictive plot majorly deviates from the observed distribution, showing that a Gaussian model is inadequate for interpreting Likert scale values. If we compare this to the posterior predictive plot of the cumulative ordinal regression model, it is obvious that that model is better-suited for this type of data.
+Below are the model diagnostics for the Gaussian regression model we fitted for Experiment 2. The $\hat{R}$ values are 1, indicating convergence. The bulk and tail Estimated Sample Size were sufficient, indicating that the posterior mean and median are robust and that the model has efficiently explored rare or extreme values. The trace plots suggest that the chains have mixed well. Nevertheless, the posterior predictive plot majorly deviates from the observed distribution, showing that a Gaussian model is inadequate for interpreting Likert scale values. If we compare this to the posterior predictive plot of the cumulative ordinal regression model, it is obvious that the latter model is better-suited for this type of data.
 
 ```{r}
 #| label: Model diagnostics
