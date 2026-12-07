@@ -445,7 +445,11 @@ Exp1_bm <- brm(
 summary(Exp1_bm)
 
 # Plot posterior probability densities
-mcmc_dens(Exp1_bm, pars = c("b_Intercept", "b_WordTypecontrol", "b_WordTypetarget", "b_WordTypeimplied", "sigma"))
+mcmc_dens(Exp1_bm, pars = c("b_Intercept", 
+                            "b_WordTypecontrol", 
+                            "b_WordTypetarget", 
+                            "b_WordTypeimplied", 
+                            "sigma"))
 
 # Get CrIs
 # 90%
@@ -492,9 +496,12 @@ Exp1_bm_tab <- Exp1_bm_long |>
   group_by(WordType) |> 
   summarise(
     mean = mean(epred), sd = sd(epred),
-    `95%` = paste0("[", paste(quantile2(epred, c(0.025, 0.975)) |> round(3), collapse = ", "), "]"),
-    `80%` = paste0("[", paste(quantile2(epred, c(0.1, 0.9)) |> round(3), collapse = ", "), "]"),
-    `60%` = paste0("[", paste(quantile2(epred, c(0.2, 0.8)) |> round(3), collapse = ", "), "]")
+    `95%` = paste0("[", paste(quantile2(epred, c(0.025, 0.975)) |> 
+                                round(3), collapse = ", "), "]"),
+    `80%` = paste0("[", paste(quantile2(epred, c(0.1, 0.9)) |> 
+                                round(3), collapse = ", "), "]"),
+    `60%` = paste0("[", paste(quantile2(epred, c(0.2, 0.8)) |> 
+                                round(3), collapse = ", "), "]")
   )
 
 Exp1_bm_tab
@@ -571,7 +578,10 @@ Exp2_bm <- brm(
 summary(Exp2_bm)
 
 # Plot posterior probability densities
-mcmc_dens(Exp2_bm, pars = c("b_Intercept", "b_WordTypecontrol", "b_WordTypetarget", "sigma"))
+mcmc_dens(Exp2_bm, pars = c("b_Intercept", 
+                            "b_WordTypecontrol", 
+                            "b_WordTypetarget", 
+                            "sigma"))
 
 # Get CrIs
 # 90%
@@ -617,9 +627,12 @@ Exp2_bm_tab <- Exp2_bm_long |>
   group_by(WordType) |> 
   summarise(
     mean = mean(epred), sd = sd(epred),
-    `95%` = paste0("[", paste(quantile2(epred, c(0.025, 0.975)) |> round(3), collapse = ", "), "]"),
-    `80%` = paste0("[", paste(quantile2(epred, c(0.1, 0.9)) |> round(3), collapse = ", "), "]"),
-    `60%` = paste0("[", paste(quantile2(epred, c(0.2, 0.8)) |> round(3), collapse = ", "), "]")
+    `95%` = paste0("[", paste(quantile2(epred, c(0.025, 0.975)) |>
+                                round(3), collapse = ", "), "]"),
+    `80%` = paste0("[", paste(quantile2(epred, c(0.1, 0.9)) |>
+                                round(3), collapse = ", "), "]"),
+    `60%` = paste0("[", paste(quantile2(epred, c(0.2, 0.8)) |>
+                                round(3), collapse = ", "), "]")
   )
 
 Exp2_bm_tab
