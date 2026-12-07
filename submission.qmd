@@ -688,4 +688,5 @@ However, a limitation of our reanalysis is our use of Gaussian regression models
 # Conclusion
 
 A robustness assessment and reanalysis of @HaslettCai2021’s “New neighbours make bad fences: Form-based semantic shifts in word learning” was performed. In this reanalysis, the provided data was run through cumulative and Gaussian regression models in which the findings reflected those of the original findings. This study reinforces that novel words that are similar to existing words are, in fact, more likely to shift in meaning towards those existing words that are learned in identical contexts.
+
 # References
