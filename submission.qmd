@@ -331,7 +331,7 @@ logit(P(Response_i\le j)) &= \theta_j - \beta_{WordType_[i]} - u_{subject[i]} - 
 \end {aligned}
 $$
 
-* $theta_j$ are the category thresholds for $j, ..., j-1$ 
+* $\theta_j$ is the category thresholds for $j, ..., j-1$ 
 
 * $\beta_{WordType_[i]}$ is 0 for attractor, 1 for target, 2 for control, and 3 for implied 
 
@@ -551,7 +551,7 @@ fixef(Exp1_bm) |> round(2) |> knitr::kable()
 knitr::kable(
 Exp2_summ,
 digits = 2,
-col.names = c("Word Type", "min", "mxa", "range", "median")
+col.names = c("Word Type", "min", "max", "range", "median")
 )
 ```
 
